@@ -1,0 +1,119 @@
+.sidebar {
+  width: 250px;
+  padding: 1.5rem;
+  background-color: #f6f8fa;
+  border-right: 1px solid #d0d7de;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  overflow-y: auto;
+}
+
+.title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: #24292f;
+}
+
+.filterGroup {
+  margin-bottom: 1.5rem;
+}
+
+.filterLabel {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #656d76;
+  margin-bottom: 0.5rem;
+}
+
+.filterOption {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.25rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.filterOption:hover {
+  background-color: #ffffff;
+}
+
+.filterOption.active {
+  background-color: #0969da;
+  color: white;
+}
+
+.filterOption input {
+  margin-right: 0.5rem;
+}
+
+.count {
+  margin-left: auto;
+  font-size: 0.75rem;
+  background-color: #d0d7de;
+  color: #24292f;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.75rem;
+}
+
+.active .count {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: white;
+}
+
+.overlay {
+  display: none;
+}
+
+/* Default sidebar classes - no effect on desktop */
+.sidebarMobileOpen {
+  /* No effect on desktop - always visible */
+}
+
+.sidebarMobileClosed {
+  /* No effect on desktop - always visible */
+}
+
+/* Mobile Styles */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 280px;
+    height: 100vh;
+    z-index: 1000;
+    transition: transform 0.3s ease-in-out;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+  }
+  
+  .sidebarMobileOpen {
+    transform: translateX(0);
+  }
+  
+  .sidebarMobileClosed {
+    transform: translateX(-100%);
+  }
+  
+  .overlay {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+  }
+}
+
+/* Tablet Styles */
+@media (max-width: 1024px) and (min-width: 769px) {
+  .sidebar {
+    width: 220px;
+  }
+}

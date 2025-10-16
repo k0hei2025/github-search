@@ -29,7 +29,5 @@ export {
   getRepositoryContext,
   getRepositoryContentWithRetry,
   getRepositoryContextCached,
-  getRepositoryReadmeCached,
-  withRetry,
-  withCache
+  getRepositoryReadmeCached
 } from './github/GithubContentService';

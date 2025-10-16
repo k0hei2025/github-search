@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import type { OpenAIRequest, OpenAIResponse, ChatMessage } from '../../types/RepoGpt.types';
 
 const OPENAI_API_KEY = import.meta.env.VITE_OPENAI_API_KEY;
@@ -17,10 +18,10 @@ export const createChatCompletion = async (
   systemPrompt: string,
   config = createOpenAiConfig()
 ): Promise<string> => {
-  const formattedMessages = [
+  const formattedMessages: { role: 'user' | 'assistant' | 'system'; content: string }[] = [
     { role: 'system', content: systemPrompt },
     ...messages.map(msg => ({
-      role: msg.role,
+      role: msg.role as 'user' | 'assistant' | 'system',
       content: msg.content
     }))
   ];

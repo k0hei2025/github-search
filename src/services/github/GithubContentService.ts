@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import type { RepoFile, FileContent, RepoContext } from '../../types/RepoGpt.types';
 
 const GITHUB_API_BASE_URL = 'https://api.github.com';
@@ -139,62 +140,85 @@ export const getRepositoryContext = async (
   }
 };
 
-// Composable higher-order functions for common patterns
-export const withRetry = <Args extends ReadonlyArray<string | number | boolean | object>, R>(
-  fn: (...args: Args) => Promise<R>,
-  maxRetries: number = 3
-) => {
-  return async (...args: Args): Promise<R> => {
-    let lastError: Error;
-    
-    for (let attempt = 1; attempt <= maxRetries; attempt++) {
-      try {
-        return await fn(...args);
-      } catch (error) {
-        lastError = error as Error;
-        if (attempt === maxRetries) throw lastError;
-        
-        // Exponential backoff
-        const delay = Math.pow(2, attempt) * 1000;
-        await new Promise(resolve => setTimeout(resolve, delay));
-      }
-    }
-    
-    throw lastError!;
-  };
-};
-
-export const withCache = <Args extends ReadonlyArray<string | number | boolean | object>, R>(
-  fn: (...args: Args) => Promise<R>,
-  cacheTimeMs: number = 5 * 60 * 1000 // 5 minutes
-) => {
-  const cache = new Map<string, { data: R; expires: number }>();
-  
-  return async (...args: Args): Promise<R> => {
-    const key = JSON.stringify(args);
-    const cached = cache.get(key);
-    
-    if (cached && cached.expires > Date.now()) {
-      return cached.data;
-    }
-    
-    const result = await fn(...args);
-    cache.set(key, {
-      data: result,
-      expires: Date.now() + cacheTimeMs
-    });
-    
-    // Cleanup old entries
-    if (cache.size > 100) {
-      const oldestKey = cache.keys().next().value;
-      cache.delete(oldestKey);
-    }
-    
-    return result;
-  };
-};
-
 // Enhanced versions with retry and cache
-export const getRepositoryContentWithRetry = withRetry(getRepositoryContent);
-export const getRepositoryContextCached = withCache(getRepositoryContext);
-export const getRepositoryReadmeCached = withCache(getRepositoryReadme);
+export const getRepositoryContentWithRetry = async (
+  owner: string,
+  repo: string,
+  path: string = '',
+  maxRetries: number = 3
+): Promise<RepoFile[]> => {
+  let lastError: Error;
+  
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      return await getRepositoryContent(owner, repo, path);
+    } catch (error) {
+      lastError = error as Error;
+      if (attempt === maxRetries) throw lastError;
+      
+      // Exponential backoff
+      const delay = Math.pow(2, attempt) * 1000;
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
+  
+  throw lastError!;
+};
+
+// Simple cache for repository context
+const contextCache = new Map<string, { data: RepoContext; expires: number }>();
+export const getRepositoryContextCached = async (
+  owner: string,
+  repo: string,
+  cacheTimeMs: number = 5 * 60 * 1000 // 5 minutes
+): Promise<RepoContext> => {
+  const key = `${owner}/${repo}`;
+  const cached = contextCache.get(key);
+  
+  if (cached && cached.expires > Date.now()) {
+    return cached.data;
+  }
+  
+  const result = await getRepositoryContext(owner, repo);
+  contextCache.set(key, {
+    data: result,
+    expires: Date.now() + cacheTimeMs
+  });
+  
+  // Cleanup old entries
+  if (contextCache.size > 100) {
+    const oldestKey = contextCache.keys().next().value;
+    if (oldestKey) contextCache.delete(oldestKey);
+  }
+  
+  return result;
+};
+
+// Simple cache for README
+const readmeCache = new Map<string, { data: string; expires: number }>();
+export const getRepositoryReadmeCached = async (
+  owner: string,
+  repo: string,
+  cacheTimeMs: number = 5 * 60 * 1000 // 5 minutes
+): Promise<string> => {
+  const key = `${owner}/${repo}`;
+  const cached = readmeCache.get(key);
+  
+  if (cached && cached.expires > Date.now()) {
+    return cached.data;
+  }
+  
+  const result = await getRepositoryReadme(owner, repo);
+  readmeCache.set(key, {
+    data: result,
+    expires: Date.now() + cacheTimeMs
+  });
+  
+  // Cleanup old entries
+  if (readmeCache.size > 100) {
+    const oldestKey = readmeCache.keys().next().value;
+    if (oldestKey) readmeCache.delete(oldestKey);
+  }
+  
+  return result;
+};
